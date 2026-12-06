@@ -35,7 +35,7 @@ import java.net.SocketAddress;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Tags the spans of client calls and handlers, and joins the spans of one connection into one trace. Frames carry no
@@ -188,7 +188,7 @@ public final class WebSocketEventTracingUtil {
     }
 
     // Empty when there is no traceparent
-    private static Map<String, String> traceHeadersOf(Function<String, String> header) {
+    private static Map<String, String> traceHeadersOf(UnaryOperator<String> header) {
         Map<String, String> traceHeaders = new HashMap<>();
         if (header.apply(TRACEPARENT) == null) {
             return traceHeaders;

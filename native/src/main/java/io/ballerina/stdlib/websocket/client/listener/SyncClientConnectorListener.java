@@ -92,8 +92,7 @@ public class SyncClientConnectorListener implements WebSocketConnectorListener {
             boolean finalFragment = webSocketTextMessage.isFinalFragment();
             if (finalFragment) {
                 stringAggregator.appendAggregateString(webSocketTextMessage.getText());
-                payloadBytes = observer().isEnabled()
-                        ? WebSocketEventObserver.utf8Length(stringAggregator.getAggregateString()) : 0;
+                payloadBytes = textPayloadBytes(stringAggregator.getAggregateString());
                 bindingStart = System.nanoTime();
                 Object message;
                 int typeTag = targetType == null ? TypeTags.STRING_TAG : targetType.getTag();
@@ -314,12 +313,12 @@ public class SyncClientConnectorListener implements WebSocketConnectorListener {
 
     @Override
     public void onError(WebSocketConnection webSocketConnection, Throwable throwable) {
-        observer().error(throwable);
+        BObject webSocketClient = connectionInfo.getWebSocketEndpoint();
+        WebSocketEventObserver.of(webSocketClient).error(throwable);
         ReadState read = this.readState;
         if (read.callback() == null || read.completed().get()) {
             return;
         }
-        BObject webSocketClient = connectionInfo.getWebSocketEndpoint();
         if (WebSocketUtil.hasRetryConfig(webSocketClient) && throwable instanceof IOException &&
                 WebSocketUtil.reconnect(connectionInfo, read.callback(), read.completed())) {
             return;
@@ -353,6 +352,10 @@ public class SyncClientConnectorListener implements WebSocketConnectorListener {
 
     private WebSocketEventObserver observer() {
         return WebSocketEventObserver.of(connectionInfo);
+    }
+
+    private long textPayloadBytes(String text) {
+        return observer().isEnabled() ? WebSocketEventObserver.utf8Length(text) : 0;
     }
 
     private void observeReceived(Object result, long payloadBytes, long bindingStart) {

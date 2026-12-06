@@ -363,9 +363,14 @@ public final class WebSocketEventObserver {
             if (host.startsWith("[") && host.endsWith("]")) {
                 host = host.substring(1, host.length() - 1);
             }
-            String port = uri.getPort() > 0 ? String.valueOf(uri.getPort())
-                    : WebSocketEventObservabilityConstants.SCHEME_WSS.equalsIgnoreCase(uri.getScheme())
-                    ? WebSocketEventObservabilityConstants.PORT_WSS : WebSocketEventObservabilityConstants.PORT_WS;
+            String port;
+            if (uri.getPort() > 0) {
+                port = String.valueOf(uri.getPort());
+            } else if (WebSocketEventObservabilityConstants.SCHEME_WSS.equalsIgnoreCase(uri.getScheme())) {
+                port = WebSocketEventObservabilityConstants.PORT_WSS;
+            } else {
+                port = WebSocketEventObservabilityConstants.PORT_WS;
+            }
             String path = uri.getRawPath();
             if (path == null || path.isEmpty()) {
                 path = "/";
@@ -392,9 +397,17 @@ public final class WebSocketEventObserver {
             if (template.charAt(template.length() - 1) != '/') {
                 template.append('/');
             }
-            template.append("^^".equals(segment) ? "**" : "^".equals(segment) ? "*" : segment);
+            template.append(templateSegment(segment));
         }
         return template.toString();
+    }
+
+    // The runtime marks path parameters with ^ and rest parameters with ^^
+    private static String templateSegment(String segment) {
+        if ("^^".equals(segment)) {
+            return "**";
+        }
+        return "^".equals(segment) ? "*" : segment;
     }
 
     static String[] socketEndpoint(SocketAddress address) {

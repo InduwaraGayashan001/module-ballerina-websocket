@@ -33,8 +33,8 @@ public final class WebSocketEventObservabilityConstants {
     static final String[] METRIC_LINKS_ACTIVE = {
             "event_links_active", "WebSocket connections that are currently open"};
     static final String[] METRIC_LINK_TRANSITIONS = {
-            "event_link_transitions_total", "Changes to the WebSocket connections: opened, closed, failed, "
-            + "reconnected"};
+            "event_link_transitions_total",
+            "Changes to the WebSocket connections: opened, closed, failed, reconnected"};
 
     // Universal tags
     static final String TAG_ERROR_TYPE = "error.type";
