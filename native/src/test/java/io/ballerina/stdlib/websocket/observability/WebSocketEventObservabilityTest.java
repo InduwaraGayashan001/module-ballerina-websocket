@@ -116,18 +116,6 @@ public class WebSocketEventObservabilityTest {
     }
 
     @Test
-    public void testAbnormalClosure() {
-        Assert.assertTrue(WebSocketEventObserver.isAbnormalClosure(-1));
-        Assert.assertTrue(WebSocketEventObserver.isAbnormalClosure(1006));
-        Assert.assertTrue(WebSocketEventObserver.isAbnormalClosure(1011));
-        Assert.assertTrue(WebSocketEventObserver.isAbnormalClosure(1015));
-        Assert.assertFalse(WebSocketEventObserver.isAbnormalClosure(1000));
-        Assert.assertFalse(WebSocketEventObserver.isAbnormalClosure(1001));
-        Assert.assertFalse(WebSocketEventObserver.isAbnormalClosure(1003));
-        Assert.assertFalse(WebSocketEventObserver.isAbnormalClosure(4000));
-    }
-
-    @Test
     public void testErrorType() {
         Assert.assertEquals(WebSocketEventObserver.errorType(null), "none");
         Assert.assertEquals(WebSocketEventObserver.errorType(new IOException("reset")), "IOException");
@@ -152,7 +140,6 @@ public class WebSocketEventObservabilityTest {
                 "/chat");
         observer.opened("c1");
         Assert.assertTrue(observer.isLinkUp());
-        observer.closeCode(1000);
         observer.connectionClosed("c1");
         Assert.assertFalse(observer.isLinkUp());
         // A second close of the same connection changes nothing
@@ -163,15 +150,11 @@ public class WebSocketEventObservabilityTest {
     @Test
     public void testReconnectOfClient() {
         WebSocketEventObserver observer = new WebSocketEventObserver(true, "client", "localhost", "80", "/ws");
-        Assert.assertFalse(observer.hasBeenUp());
         observer.opened("c1");
-        observer.error(new IOException("reset"));
         observer.connectionClosed("c1");
         Assert.assertFalse(observer.isLinkUp());
-        observer.connectFailed(new IOException("refused"));
         observer.opened("c2");
         Assert.assertTrue(observer.isLinkUp());
-        Assert.assertTrue(observer.hasBeenUp());
     }
 
     @Test

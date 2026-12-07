@@ -79,7 +79,6 @@ public class WebSocketHandshakeListener implements ClientHandshakeListener {
             webSocketClient.addNativeData(WebSocketConstants.HTTP_RESPONSE, HttpUtil.createResponseStruct(response));
         }
         setWebSocketOpenConnectionInfo(null, webSocketClient, wsService);
-        WebSocketEventObserver.of(webSocketClient).connectFailed(t);
         if (!callbackCompleted.get()) {
             balFuture.complete(WebSocketUtil.createErrorByType(t));
             callbackCompleted.set(true);

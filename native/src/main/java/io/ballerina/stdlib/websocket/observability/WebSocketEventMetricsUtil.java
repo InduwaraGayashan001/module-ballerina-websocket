@@ -148,24 +148,4 @@ final class WebSocketEventMetricsUtil {
             log.debug("Failed to report the links active metric", t);
         }
     }
-
-    static void reportLinkTransition(WebSocketEventObserverContext observerContext, String transition,
-                                     String errorType) {
-        if (!ObserveUtils.isMetricsEnabled()) {
-            return;
-        }
-        try {
-            observerContext.addTag(WebSocketEventObservabilityConstants.TAG_LINK_KIND,
-                    WebSocketEventObservabilityConstants.LINK_CONNECTION);
-            observerContext.addTag(WebSocketEventObservabilityConstants.TAG_LINK_TRANSITION, transition);
-            observerContext.addTag(WebSocketEventObservabilityConstants.TAG_ERROR_TYPE,
-                    errorType != null ? errorType : NONE);
-            DefaultMetricRegistry.getInstance().counter(new MetricId(
-                    WebSocketEventObservabilityConstants.METRIC_LINK_TRANSITIONS[0],
-                    WebSocketEventObservabilityConstants.METRIC_LINK_TRANSITIONS[1],
-                    observerContext.getAllTags())).increment();
-        } catch (Throwable t) {
-            log.debug("Failed to report the link transitions metric", t);
-        }
-    }
 }

@@ -25,7 +25,6 @@ import io.ballerina.runtime.observability.ObserverContext;
 import io.ballerina.runtime.observability.tracer.BSpan;
 import io.ballerina.stdlib.http.transport.contract.Constants;
 import io.ballerina.stdlib.http.transport.message.HttpCarbonMessage;
-import io.ballerina.stdlib.websocket.WebSocketConstants;
 import io.ballerina.stdlib.websocket.server.WebSocketConnectionInfo;
 import io.netty.handler.codec.http.HttpHeaders;
 import org.slf4j.Logger;
@@ -75,9 +74,7 @@ public final class WebSocketEventTracingUtil {
         BSpan span = spanOf(context);
         if (span != null) {
             try {
-                Map<String, String> tags = standardSpanTags(observer);
-                putConnectionId(tags, endpoint);
-                span.addTags(tags);
+                span.addTags(standardSpanTags(observer));
             } catch (Throwable t) {
                 log.debug("Failed to tag a WebSocket call", t);
             }
@@ -142,14 +139,13 @@ public final class WebSocketEventTracingUtil {
             ObserverContext context;
             if (ObserveUtils.isTracingEnabled()) {
                 Map<String, String> spanTags = standardSpanTags(observer);
-                putConnectionId(spanTags, connectionInfo.getWebSocketEndpoint());
+                spanTags.put(WebSocketEventObservabilityConstants.TAG_HANDLER_NAME, handlerName);
                 context = new WebSocketHandlerObserverContext(connectionInfo, spanTags,
                         observer.getConnectionTraceContext());
             } else {
                 context = new ObserverContext();
             }
             observer.tagRuntimeContext(context);
-            context.addTag(WebSocketEventObservabilityConstants.TAG_HANDLER_NAME, handlerName);
             return context;
         } catch (Throwable t) {
             log.debug("Failed to create the observer context of a WebSocket handler", t);
@@ -165,18 +161,6 @@ public final class WebSocketEventTracingUtil {
                 WebSocketEventObservabilityConstants.DESTINATION_KIND_ENDPOINT);
         tags.put(WebSocketEventObservabilityConstants.TAG_DESTINATION_NAME, observer.getDestination());
         return tags;
-    }
-
-    private static void putConnectionId(Map<String, String> tags, BObject endpoint) {
-        try {
-            Object connectionId = endpoint == null ? null
-                    : endpoint.getNativeData(WebSocketConstants.CONNECTION_ID_FIELD);
-            if (connectionId instanceof String id && !id.isEmpty()) {
-                tags.put(WebSocketEventObservabilityConstants.TAG_CONNECTION_ID, id);
-            }
-        } catch (Throwable t) {
-            // The tag is optional
-        }
     }
 
     static Map<String, String> traceHeadersOf(HttpHeaders headers) {

@@ -144,7 +144,6 @@ public class RetryWriteTextHandshakeListener implements ClientHandshakeListener 
         setWebSocketOpenConnectionInfo(null, clientEndpoint,
                 (WebSocketService) clientEndpoint.getNativeData(WebSocketConstants.CALL_BACK_SERVICE));
         WebSocketEventObserver eventObserver = WebSocketEventObserver.of(clientEndpoint);
-        eventObserver.connectFailed(throwable);
         if (throwable instanceof IOException && WebSocketUtil.reconnectForWrite(connectionInfo, balFuture,
                 textCallbackCompleted, message, null)) {
             return;

@@ -269,7 +269,6 @@ public class SyncClientConnectorListener implements WebSocketConnectorListener {
 
     @Override
     public void onMessage(WebSocketCloseMessage webSocketCloseMessage) {
-        observer().closeCode(webSocketCloseMessage.getCloseCode());
         ReadState read = this.readState;
         if (read.callback() == null || read.completed().get()) {
             return;
@@ -312,7 +311,6 @@ public class SyncClientConnectorListener implements WebSocketConnectorListener {
     @Override
     public void onError(WebSocketConnection webSocketConnection, Throwable throwable) {
         BObject webSocketClient = connectionInfo.getWebSocketEndpoint();
-        WebSocketEventObserver.of(webSocketClient).error(throwable);
         ReadState read = this.readState;
         if (read.callback() == null || read.completed().get()) {
             return;

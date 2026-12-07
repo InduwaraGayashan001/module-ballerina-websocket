@@ -893,7 +893,6 @@ public class WebSocketResourceDispatcher {
     public static void dispatchOnClose(WebSocketConnectionInfo connectionInfo, WebSocketCloseMessage closeMessage,
             boolean server) {
         WebSocketObservabilityUtil.observeOnMessage(MESSAGE_TYPE_CLOSE, connectionInfo);
-        WebSocketEventObserver.of(connectionInfo).closeCode(closeMessage.getCloseCode());
         try {
             WebSocketUtil.setListenerOpenField(connectionInfo);
             WebSocketConnection webSocketConnection = connectionInfo.getWebSocketConnection();

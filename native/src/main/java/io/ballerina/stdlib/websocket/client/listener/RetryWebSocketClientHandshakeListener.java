@@ -88,7 +88,6 @@ public class RetryWebSocketClientHandshakeListener implements ClientHandshakeLis
             webSocketClient.addNativeData(WebSocketConstants.HTTP_RESPONSE, HttpUtil.createResponseStruct(response));
         }
         setWebSocketOpenConnectionInfo(null, webSocketClient, wsService);
-        WebSocketEventObserver.of(webSocketClient).connectFailed(throwable);
         if (throwable instanceof IOException && WebSocketUtil.reconnect(connectionInfo, balFuture, callbackCompleted)) {
             return;
         }

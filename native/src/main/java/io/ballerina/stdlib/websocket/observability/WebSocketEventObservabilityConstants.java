@@ -32,9 +32,6 @@ public final class WebSocketEventObservabilityConstants {
             "event_databinding_duration_seconds", "Time taken to bind received payloads to the handler's type"};
     static final String[] METRIC_LINKS_ACTIVE = {
             "event_links_active", "WebSocket connections that are currently open"};
-    static final String[] METRIC_LINK_TRANSITIONS = {
-            "event_link_transitions_total",
-            "Changes to the WebSocket connections: opened, closed, failed, reconnected"};
 
     // Universal tags
     static final String TAG_ERROR_TYPE = "error.type";
@@ -64,11 +61,9 @@ public final class WebSocketEventObservabilityConstants {
     static final String TAG_EVENT_TYPE = "event.type";
     static final String TAG_EVENT_BACKFILL = "event.backfill";
     static final String TAG_LINK_KIND = "link.kind";
-    static final String TAG_LINK_TRANSITION = "link.transition";
 
     // Event-scoped tags, recorded on spans only
     static final String TAG_EVENT_SIZE = "event.size";
-    static final String TAG_CONNECTION_ID = "websocket.connection_id";
 
     public static final String NONE = "none";
     static final String OTHER_ERROR = "_OTHER";
@@ -94,18 +89,6 @@ public final class WebSocketEventObservabilityConstants {
     static final String REASON_VALIDATION_FAILED = "validation_failed";
 
     static final String LINK_CONNECTION = "connection";
-    static final String TRANSITION_OPENED = "opened";
-    static final String TRANSITION_CLOSED = "closed";
-    static final String TRANSITION_FAILED = "failed";
-    static final String TRANSITION_RECONNECTED = "reconnected";
-
-    static final String ERROR_CONNECTION_CLOSURE = "ConnectionClosureError";
-
-    // RFC 6455 close codes that mean the connection failed
-    static final int CLOSE_CODE_NONE = -1;
-    static final int CLOSE_CODE_ABNORMAL = 1006;
-    static final int CLOSE_CODE_INTERNAL_ERROR = 1011;
-    static final int CLOSE_CODE_TLS_FAILURE = 1015;
 
     static final String SCHEME_WSS = "wss";
     static final String PORT_WS = "80";

@@ -55,10 +55,7 @@ public final class WebSocketEventObserver {
     private final String destination;
 
     private LinkState linkState = LinkState.NEW;
-    private boolean everUp;
     private String channelId;
-    private volatile int closeCode = WebSocketEventObservabilityConstants.CLOSE_CODE_NONE;
-    private volatile String failure;
     private volatile Map<String, String> connectionTraceContext = Map.of();
     private final AtomicLong unhandledFragmentBytes = new AtomicLong();
 
@@ -148,54 +145,19 @@ public final class WebSocketEventObserver {
         return linkState == LinkState.UP;
     }
 
-    synchronized boolean hasBeenUp() {
-        return everUp;
-    }
-
     public synchronized void opened(String connectionChannelId) {
         if (!enabled) {
             return;
         }
-        if (linkState == LinkState.UP) {
-            if (connectionChannelId == null || connectionChannelId.equals(channelId)) {
-                return;
-            }
-            // The previous connection was replaced before its end was reported; links_active stays at 1
-            WebSocketEventMetricsUtil.reportLinkTransition(destinationContext(),
-                    WebSocketEventObservabilityConstants.TRANSITION_FAILED, failureType());
-        } else {
+        if (linkState != LinkState.UP) {
             WebSocketEventMetricsUtil.reportLinksActive(context(), 1);
-        }
-        WebSocketEventMetricsUtil.reportLinkTransition(destinationContext(),
-                everUp ? WebSocketEventObservabilityConstants.TRANSITION_RECONNECTED
-                        : WebSocketEventObservabilityConstants.TRANSITION_OPENED, NONE);
-        everUp = true;
-        linkState = LinkState.UP;
-        channelId = connectionChannelId;
-        closeCode = WebSocketEventObservabilityConstants.CLOSE_CODE_NONE;
-        failure = null;
-        unhandledFragmentBytes.set(0);
-    }
-
-    public void connectFailed(Throwable error) {
-        if (!enabled) {
+        } else if (connectionChannelId == null || connectionChannelId.equals(channelId)) {
             return;
         }
-        WebSocketEventMetricsUtil.reportLinkTransition(destinationContext(),
-                WebSocketEventObservabilityConstants.TRANSITION_FAILED, errorType(error));
-    }
-
-    public void closeCode(int code) {
-        if (enabled && closeCode == WebSocketEventObservabilityConstants.CLOSE_CODE_NONE) {
-            closeCode = code;
-        }
-    }
-
-    // The first error is the error.type of an abnormal end
-    public void error(Throwable error) {
-        if (enabled && failure == null && error != null) {
-            failure = errorType(error);
-        }
+        // A connection replaced before its end was reported leaves links_active at 1
+        linkState = LinkState.UP;
+        channelId = connectionChannelId;
+        unhandledFragmentBytes.set(0);
     }
 
     public synchronized void connectionClosed(String connectionChannelId) {
@@ -207,26 +169,7 @@ public final class WebSocketEventObserver {
             return;
         }
         WebSocketEventMetricsUtil.reportLinksActive(context(), -1);
-        if (isAbnormalClosure(closeCode)) {
-            WebSocketEventMetricsUtil.reportLinkTransition(destinationContext(),
-                    WebSocketEventObservabilityConstants.TRANSITION_FAILED, failureType());
-        } else {
-            WebSocketEventMetricsUtil.reportLinkTransition(destinationContext(),
-                    WebSocketEventObservabilityConstants.TRANSITION_CLOSED, NONE);
-        }
         linkState = LinkState.DOWN;
-    }
-
-    private String failureType() {
-        String failureType = failure;
-        return failureType != null ? failureType : WebSocketEventObservabilityConstants.ERROR_CONNECTION_CLOSURE;
-    }
-
-    static boolean isAbnormalClosure(int closeCode) {
-        return closeCode == WebSocketEventObservabilityConstants.CLOSE_CODE_NONE
-                || closeCode == WebSocketEventObservabilityConstants.CLOSE_CODE_ABNORMAL
-                || closeCode == WebSocketEventObservabilityConstants.CLOSE_CODE_INTERNAL_ERROR
-                || closeCode == WebSocketEventObservabilityConstants.CLOSE_CODE_TLS_FAILURE;
     }
 
     public void received(String outcome, String reason, String handlerName, long bytes) {

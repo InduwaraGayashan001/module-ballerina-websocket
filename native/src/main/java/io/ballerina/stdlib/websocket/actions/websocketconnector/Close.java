@@ -26,7 +26,6 @@ import io.ballerina.stdlib.websocket.ModuleUtils;
 import io.ballerina.stdlib.websocket.WebSocketConstants;
 import io.ballerina.stdlib.websocket.WebSocketUtil;
 import io.ballerina.stdlib.websocket.client.listener.SyncClientConnectorListener;
-import io.ballerina.stdlib.websocket.observability.WebSocketEventObserver;
 import io.ballerina.stdlib.websocket.observability.WebSocketEventTracingUtil;
 import io.ballerina.stdlib.websocket.observability.WebSocketObservabilityConstants;
 import io.ballerina.stdlib.websocket.observability.WebSocketObservabilityUtil;
@@ -108,7 +107,6 @@ public class Close {
     public static ChannelFuture initiateConnectionClosure(List<BError> errors, int statusCode, String reason,
             WebSocketConnectionInfo connectionInfo, CountDownLatch latch) throws IllegalAccessException {
         WebSocketConnection webSocketConnection = connectionInfo.getWebSocketConnection();
-        WebSocketEventObserver.of(connectionInfo).closeCode(statusCode);
         ChannelFuture closeFuture;
         closeFuture = webSocketConnection.initiateConnectionClosure(statusCode, reason);
         return closeFuture.addListener(future -> {

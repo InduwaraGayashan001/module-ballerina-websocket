@@ -149,7 +149,6 @@ public class WebSocketServerListener implements WebSocketConnectorListener {
 
     @Override
     public void onError(WebSocketConnection webSocketConnection, Throwable throwable) {
-        WebSocketEventObserver.of(getConnectionInfo(webSocketConnection)).error(throwable);
         WebSocketResourceDispatcher.dispatchOnError(getConnectionInfo(webSocketConnection), throwable, true);
     }
 
