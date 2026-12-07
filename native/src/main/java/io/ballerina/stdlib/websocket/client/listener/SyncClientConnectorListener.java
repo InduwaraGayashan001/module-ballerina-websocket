@@ -92,31 +92,29 @@ public class SyncClientConnectorListener implements WebSocketConnectorListener {
             boolean finalFragment = webSocketTextMessage.isFinalFragment();
             if (finalFragment) {
                 stringAggregator.appendAggregateString(webSocketTextMessage.getText());
-                payloadBytes = textPayloadBytes(stringAggregator.getAggregateString());
+                String text = stringAggregator.getAggregateString();
+                payloadBytes = textPayloadBytes(text);
                 bindingStart = System.nanoTime();
                 Object message;
                 int typeTag = targetType == null ? TypeTags.STRING_TAG : targetType.getTag();
                 switch (typeTag) {
                     case TypeTags.STRING_TAG:
-                        message = StringUtils.fromString(stringAggregator.getAggregateString());
+                        message = StringUtils.fromString(text);
                         break;
                     case TypeTags.XML_TAG:
-                        message = XmlUtils.parse(stringAggregator.getAggregateString());
+                        message = XmlUtils.parse(text);
                         break;
                     case TypeTags.RECORD_TYPE_TAG:
-                        message = cloneWithType(targetType, JsonUtils.parse(
-                                stringAggregator.getAggregateString()));
+                        message = cloneWithType(targetType, JsonUtils.parse(text));
                         break;
                     case TypeTags.UNION_TAG:
                         if (WebSocketUtil.hasStringType(targetType)) {
-                            message = cloneWithType(targetType,
-                                    StringUtils.fromString(stringAggregator.getAggregateString()));
+                            message = cloneWithType(targetType, StringUtils.fromString(text));
                             break;
                         }
                         // fall through
                     default:
-                        message = FromJsonStringWithType.fromJsonStringWithType(StringUtils.fromString(
-                                        stringAggregator.getAggregateString()),
+                        message = FromJsonStringWithType.fromJsonStringWithType(StringUtils.fromString(text),
                                 ValueCreator.createTypedescValue(targetType));
                         break;
                 }
