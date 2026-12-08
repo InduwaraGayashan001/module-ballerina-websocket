@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 - Update to Ballerina 2201.14.2
+- The `protocol` tag on handler and client call spans and metrics is now `websocket` instead of `ws`, as in the event-integration standard. Update queries and dashboards that filter on `protocol="ws"`
 
 ## [2.16.1] - 2026-10-16
 
