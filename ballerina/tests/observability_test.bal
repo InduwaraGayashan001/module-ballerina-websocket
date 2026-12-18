@@ -485,14 +485,14 @@ function testObservedConnectionWhoseMetricsCannotBeReported() returns error? {
     test:assertEquals(links.getValue(), 0);
 }
 
-// The runtime's own metrics of the handler runs carry the listener's tags
+// The runtime's own metrics of the handler runs carry the listener's tags, and keep their existing protocol tag
 @test:Config {groups: [OBS_GROUP], dependsOn: [testObservedProxiedConnection]}
 function testObservedRuntimeMetricsCarryListenerTags() {
     test:assertTrue(observe:getAllMetrics().some(metric => metric.name == "requests_total"
             && metric.tags["src.function.name"] == "onTextMessage"
             && obsHasTags(metric.tags, {
                 "module": "websocket",
-                "protocol": "websocket",
+                "protocol": "ws",
                 "type": "listener",
                 "destination.template": OBS_ECHO_TEMPLATE
             })), "no requests_total series of onTextMessage with the listener's tags");
@@ -551,6 +551,8 @@ function testObservedSpanTags() {
         test:assertEquals(span.tags["destination.kind"], "endpoint");
         test:assertEquals(span.tags["type"], "listener");
         test:assertEquals(span.tags["destination.name"], span.tags["destination.template"]);
+        // The existing protocol tag of the handler spans is kept
+        test:assertEquals(span.tags["protocol"], "ws");
     }
     foreach string handlerName in ["onTextMessage", "onBinaryMessage", "onPing", "onError"] {
         test:assertTrue(handlers.some(span => span.tags["handler.name"] == handlerName),

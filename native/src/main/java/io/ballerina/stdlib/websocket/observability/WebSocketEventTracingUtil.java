@@ -143,7 +143,8 @@ public final class WebSocketEventTracingUtil {
                 context = new WebSocketHandlerObserverContext(connectionInfo, spanTags,
                         observer.getConnectionTraceContext());
             } else {
-                context = new ObserverContext();
+                // The same context as a traced run, so the handler's metrics keep their existing tags either way
+                context = new WebSocketObserverContext(connectionInfo);
             }
             observer.tagRuntimeContext(context);
             return context;

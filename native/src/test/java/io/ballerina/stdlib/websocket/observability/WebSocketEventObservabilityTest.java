@@ -408,6 +408,17 @@ public class WebSocketEventObservabilityTest {
     }
 
     @Test
+    public void testRuntimeContextKeepsProtocol() {
+        WebSocketEventObserver observer = new WebSocketEventObserver(true, "listener", "127.0.0.1", "9090", "/ws");
+        ObserverContext context = new ObserverContext();
+        context.addTag("protocol", "ws");
+        observer.tagRuntimeContext(context);
+        Map<String, String> tags = tagsOf(context);
+        Assert.assertEquals(tags.get("protocol"), "ws");
+        Assert.assertEquals(tags.get("module"), "websocket");
+    }
+
+    @Test
     public void testEventObserverContextTags() {
         Map<String, String> tags = tagsOf(new WebSocketEventObserverContext("client", null, null, null));
         Assert.assertEquals(tags, Map.of("module", "websocket", "protocol", "websocket", "type", "client",

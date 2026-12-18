@@ -252,8 +252,12 @@ public final class WebSocketEventObserver {
         }
         context.addTag(WebSocketEventObservabilityConstants.TAG_MODULE,
                 WebSocketEventObservabilityConstants.MODULE_WEBSOCKET);
-        context.addTag(WebSocketEventObservabilityConstants.TAG_PROTOCOL,
-                WebSocketEventObservabilityConstants.PROTOCOL_WEBSOCKET);
+        // Keeps a protocol tag that is already set, such as ws on the existing handler spans and metrics, so that
+        // queries on it still match
+        if (context.getTag(WebSocketEventObservabilityConstants.TAG_PROTOCOL) == null) {
+            context.addTag(WebSocketEventObservabilityConstants.TAG_PROTOCOL,
+                    WebSocketEventObservabilityConstants.PROTOCOL_WEBSOCKET);
+        }
         context.addTag(WebSocketEventObservabilityConstants.TAG_TYPE, type);
         context.addTag(WebSocketEventObservabilityConstants.TAG_DESTINATION_TEMPLATE, destination);
         String instanceUrl = WebSocketEventMetricsUtil.getInstanceUrl();
